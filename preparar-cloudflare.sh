@@ -20,19 +20,10 @@ for d in clientes eventos historia portfolio reels sites proximos-eventos; do
 done
 
 # 3. URLs internas (/portfolio, /historia...) -> su sección
-cat > "$OUT/_redirects" <<'EOF'
-/inicio      /              301
-/servicios   /#servicios    301
-/portfolio   /#portfolio    301
-/historia    /#historia     301
-/contacto    /#contacto     301
-EOF
+cp _redirects "$OUT/_redirects"
 
 # 4. Cualquier otra ruta que no exista -> portada
-cat > "$OUT/404.html" <<'EOF'
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Pedro Canilhas</title>
-<meta http-equiv="refresh" content="0; url=/"></head><body><a href="/">Pedro Canilhas</a></body></html>
-EOF
+cp 404.html "$OUT/404.html"
 
 # 5. Limpieza y ZIP (index.html en la raíz)
 find "$OUT" -name ".DS_Store" -delete
