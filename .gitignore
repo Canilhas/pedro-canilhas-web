@@ -1,0 +1,18 @@
+# Sistema
+.DS_Store
+
+# Herramientas locales (no forman parte de la web)
+.claude/
+.impeccable/
+CLAUDE.md
+
+# Fotos originales: la web usa las versiones ligeras de portfolio/
+fotos-portfolio/
+
+# Archivos generados
+web-cloudflare.zip
+*.zip
+
+# Secretos (por si algún día se añaden)
+.env
+.env.*
