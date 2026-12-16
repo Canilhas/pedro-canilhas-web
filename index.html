@@ -833,6 +833,40 @@ a.nx-card:hover .nx-poster img { transform: scale(1.04); }
 .nx-empty p { color: var(--muted); }
 @media (max-width: 640px) { .nx-sec { padding-block: 48px 64px; } .nx { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .nx-info { padding: 14px; } .nx-info b { font-size: 15px; } .nx-empty { padding: 24px 20px; } }
 @media (max-width: 380px) { .nx { grid-template-columns: 1fr; } }
+/* ===== Últimos trabajos: fila de tarjetas con vista previa que se desliza ===== */
+.lw-sec { padding-block: 0 96px; }
+.lw-top { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+.lw-top .nx-head { margin-bottom: 30px; }
+.lw-nav { margin-bottom: 34px; }
+.lw-sec.fits .lw-nav { display: none; }
+.lw { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin-inline: -20px; padding: 4px 20px 10px; scroll-padding-inline: 20px; }
+.lw::-webkit-scrollbar { display: none; }
+.lw-card { flex: 0 0 clamp(220px, 23vw, 280px); scroll-snap-align: start; display: grid; gap: 14px; color: var(--fg); text-decoration: none;
+  animation: rise .6s var(--ease) both; animation-delay: calc(var(--k) * 70ms); }
+.lw-thumb { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--fg) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); transition: transform .5s var(--ease), border-color .3s; }
+.lw-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+.lw-card:hover .lw-thumb { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
+.lw-card:hover .lw-thumb img { transform: scale(1.05); }
+.lw-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.55), transparent 45%); pointer-events: none; }
+.lw-ph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 10px; color: var(--muted);
+  background: radial-gradient(120% 90% at 20% 10%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 60%), color-mix(in srgb, var(--fg) 6%, transparent); }
+.lw-ph svg { width: 46px; height: 46px; color: var(--fg); opacity: .85; }
+.lw-ph small { font: 500 12px/1 var(--font-mono); letter-spacing: .04em; }
+.lw-plat { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 6px 8px;
+  border-radius: 999px; font: 600 11px/1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: #fff;
+  background: rgba(0,0,0,.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.lw-plat svg { width: 14px; height: 14px; }
+.lw-play { position: absolute; inset-inline-end: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); transition: transform .4s var(--ease); }
+.lw-play svg { width: 18px; height: 18px; }
+.lw-card:hover .lw-play { transform: scale(1.1); }
+.lw-info { display: grid; gap: 6px; padding-inline: 2px; }
+.lw-info b { font: 800 16px/1.2 var(--font-display); text-transform: uppercase; }
+.lw-info small { font: 500 12px/1.3 var(--font-mono); letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.lw-card:focus-visible { outline: none; } .lw-card:focus-visible .lw-thumb { outline: 2px solid var(--fg); outline-offset: 3px; }
+@media (max-width: 640px) { .lw-sec { padding-block: 0 64px; } .lw-nav { display: none; } .lw { gap: 12px; } .lw-card { flex-basis: 62vw; } }
 
 /* Página continua: menos aire entre secciones seguidas */
 main { overflow-x: clip; }
@@ -1124,6 +1158,22 @@ footer .wrap { text-transform: uppercase; letter-spacing: .14em; font-size: 10.5
       <div class="nx" id="nx"></div>
     </div>
   </section>
+  <section class="lw-sec" id="lwSec" hidden>
+    <div class="wrap">
+      <div class="lw-top">
+        <div class="nx-head">
+          <p class="eyebrow" data-n="00" data-i18n="lwEyebrow"></p>
+          <h2 class="h-lg" data-i18n="lwTitle"></h2>
+          <p class="lead" data-i18n="lwSub"></p>
+        </div>
+        <div class="hz-nav lw-nav">
+          <button class="hz-arrow" id="lwPrev" type="button" data-i18n-attr="aria-label:prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="hz-arrow" id="lwNext" type="button" data-i18n-attr="aria-label:next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="lw" id="lw"></div>
+    </div>
+  </section>
 </div>
 
 <!-- ============ SERVICIOS ============ -->
@@ -1261,6 +1311,7 @@ footer .wrap { text-transform: uppercase; letter-spacing: .14em; font-size: 10.5
 </dialog>
 <script src="portfolio-fotos.js"></script>
 <script src="proximos-eventos.js"></script>
+<script src="ultimos-trabajos.js"></script>
 <script src="i18n.js"></script>
 <script>
 /* ===== Configuración: tu número de WhatsApp (formato internacional, solo dígitos) ===== */
@@ -1452,6 +1503,50 @@ function renderNext() {
   }).join("") : `<div class="nx-empty">${CAL_SVG}<div><b>${T.nxEmpty}</b><p>${T.nxEmptyP}</p></div>
       <button class="btn btn-primary" data-go="contacto">${T.ctaWork}</button></div>`;
 }
+
+/* ===== Últimos trabajos (los datos están en ultimos-trabajos.js) ===== */
+// reconoce la plataforma por el enlace, para poner su icono y, en YouTube, sacar la portada sola
+function workSource(u) {
+  let host = ""; try { host = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
+  const yt = (u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/) || [])[1];
+  if (/youtube\.com|youtu\.be/.test(host)) return { name: "YouTube", icon: "i-yt", video: true, thumb: yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : "" };
+  if (/instagram\.com/.test(host)) return { name: "Instagram", icon: "i-ig", video: /\/(reel|tv)\//.test(u) };
+  if (/tiktok\.com/.test(host)) return { name: "TikTok", icon: "i-tt", video: true };
+  if (/facebook\.com|fb\.watch/.test(host)) return { name: "Facebook", icon: "i-fb", video: /video|watch|reel/.test(u) };
+  if (/linkedin\.com/.test(host)) return { name: "LinkedIn", icon: "i-in" };
+  if (/(^|\.)x\.com|twitter\.com/.test(host)) return { name: "X", icon: "i-x" };
+  return { name: host || "Web", icon: "i-link", web: true };
+}
+function renderLatest() {
+  const list = (window.LATEST_WORK || []).filter(w => w && w.enlace);
+  const sec = $("#lwSec"); sec.hidden = !list.length;
+  if (!list.length) return;
+  const loc = { zh: "zh-CN", ar: "ar" }[lang] || lang;
+  const when = f => { const d = new Date(f + (f.length <= 7 ? "-01" : "") + "T12:00:00"); return isNaN(d) ? "" : new Intl.DateTimeFormat(loc, { month: "short", year: "numeric" }).format(d).replace(".", ""); };
+  $("#lw").innerHTML = list.map((w, k) => {
+    const s = workSource(w.enlace), img = w.portada || s.thumb;
+    const media = img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : "";
+    const ph = `<span class="lw-ph"><svg><use href="#${s.icon}"/></svg><small>${esc(s.name)}</small></span>`;
+    const meta = [w.tipo || (s.web ? "Web" : s.name), w.fecha ? when(w.fecha) : ""].filter(Boolean).join(" · ");
+    return `<a class="lw-card" style="--k:${k}" href="${esc(w.enlace)}" target="_blank" rel="noopener" aria-label="${esc(w.titulo || s.name)} — ${esc(T.lwSee)}">
+      <span class="lw-thumb">${ph}${media}<span class="lw-plat"><svg><use href="#${s.icon}"/></svg>${esc(s.web ? "Web" : s.name)}</span>
+        <span class="lw-play" aria-hidden="true">${s.video ? PLAY_SVG : ARROW_SVG}</span></span>
+      <span class="lw-info"><b>${esc(w.titulo || s.name)}</b><small>${esc(meta)}</small></span></a>`;
+  }).join("");
+  lwArrows();
+}
+function lwArrows() {
+  const r = $("#lw"), max = r.scrollWidth - r.clientWidth, x = Math.abs(r.scrollLeft);
+  $("#lwSec").classList.toggle("fits", max < 4);
+  $("#lwPrev").disabled = x < 4; $("#lwNext").disabled = x > max - 4;
+}
+$("#lw").addEventListener("scroll", lwArrows, { passive: true });
+addEventListener("resize", () => { if (!$("#lwSec").hidden) lwArrows(); });
+const lwStep = dir => { const r = $("#lw"), c = r.querySelector(".lw-card"); if (!c) return;
+  const sign = getComputedStyle(r).direction === "rtl" ? -1 : 1;
+  r.scrollBy({ left: dir * sign * (c.offsetWidth + 18) * Math.max(1, Math.floor(r.clientWidth / (c.offsetWidth + 18))), behavior: reduce ? "auto" : "smooth" }); };
+$("#lwPrev").addEventListener("click", () => lwStep(-1));
+$("#lwNext").addEventListener("click", () => lwStep(1));
 
 /* ===== Portfolio: presentación de eventos ===== */
 const HOST_STATS = { events: 100, worlds: 40 };
@@ -1872,7 +1967,7 @@ $("#hzDetail").addEventListener("pointerup", e => {
 
 /* ===== Cambio de idioma ===== */
 function renderAll() {
-  renderStatic(); renderFacts(); renderServices(); renderNext(); renderWork(); renderContact(); renderPicks(); renderTimeline();
+  renderStatic(); renderFacts(); renderServices(); renderNext(); renderLatest(); renderWork(); renderContact(); renderPicks(); renderTimeline();
 }
 function setLang(l) {
   if (!I18N[l] || l === lang) return;
