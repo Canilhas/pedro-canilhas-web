@@ -614,7 +614,6 @@ section { padding-block: 88px; }
 
 /* Historia: cuatro etapas numeradas con barra de progreso, que avanzan solas como historias */
 .st-steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
-@media (max-width: 720px) { .st-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } }
 .st-step {
   display: grid; align-content: start; gap: 6px; min-width: 0; padding: 0 0 6px; border: 0; background: none; text-align: start;
   color: var(--muted); cursor: pointer; transition: color .3s var(--ease); animation: rise .6s var(--ease) both; animation-delay: calc(var(--d) * 70ms);
@@ -631,6 +630,23 @@ section { padding-block: 88px; }
 .st-y { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
 .st-h { font-family: var(--font-display); font-weight: 800; font-size: clamp(14px, 1.4vw, 17px); line-height: 1.2; text-transform: uppercase; letter-spacing: -0.005em; }
 .st-step:focus-visible { outline: 2px solid var(--fg); outline-offset: 6px; border-radius: 2px; }
+/* Móvil: la misma cronología en una sola fila que se desliza, con puntos sobre una línea continua */
+@media (max-width: 720px) {
+  .st-steps { position: relative; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    margin: 4px -20px 0; padding: 16px 20px 6px; scroll-padding-inline: 20px; overscroll-behavior-x: contain; }
+  .st-steps::-webkit-scrollbar { display: none; }
+  .st-step { position: relative; flex: 0 0 136px; padding-inline-end: 18px; scroll-snap-align: start; gap: 4px; }
+  .st-step:last-child { flex-basis: 150px; }
+  .st-bar { margin-inline-end: -18px; margin-bottom: 14px; }
+  .st-step:last-child .st-bar { margin-inline-end: 0; }
+  .st-step::before { content: ""; position: absolute; top: -5px; inset-inline-start: 0; z-index: 1; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--bg); box-shadow: inset 0 0 0 2px var(--line); transition: background .3s, box-shadow .3s, transform .3s var(--ease); }
+  .st-step.past::before { background: color-mix(in srgb, var(--accent) 55%, var(--bg)); box-shadow: none; }
+  .st-step[aria-selected="true"]::before { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); transform: scale(1.15); }
+  .st-n { display: none; }
+  .st-h { font-size: 14px; }
+  .hz-detail { margin-top: 18px; }
+}
 
 
 
@@ -1806,7 +1822,13 @@ function goChapter(i) {
   chapter = i = Math.max(0, Math.min(n - 1, i));
   const [label, h, p] = T.chapters[i], src = STORY_PHOTOS[CHAPTER_IDS[i]];
   $$("#timeline .st-step").forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; b.classList.toggle("past", k < i); });
-  $("#hzCount").textContent = `${String(i + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+  // en móvil la fila se desliza sola para dejar la etapa activa a la vista (solo en horizontal, nunca mueve la página)
+  const strip = $("#timeline"), on = strip.children[i];
+  if (on && strip.scrollWidth > strip.clientWidth + 2) {
+    const a = on.getBoundingClientRect(), b = strip.getBoundingClientRect();
+    strip.scrollBy({ left: (a.left + a.width / 2) - (b.left + b.width / 2), behavior: reduce ? "auto" : "smooth" });
+  }
+  $("#hzCount").textContent =`${String(i + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
   $("#hzPrev").disabled = i === 0; $("#hzNext").disabled = i === n - 1;
   const pics = Array.isArray(src) ? src : src ? [src] : [];
   clearInterval(hzSlide);
